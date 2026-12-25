@@ -1,11 +1,11 @@
 ---
-judul: Menyalin, mengganti nama, menghapus
+judul: Copy, ganti nama, hapus
 kelompok: Sehari-hari
 ---
 
-- `F2` mengganti nama. Akhiran seperti .pdf tetap aman karena tidak ikut terpilih.
-- Pilih beberapa file, lalu `F2`, untuk mengganti nama semuanya sekaligus.
-- `Delete` memindah ke Recycle Bin. `Shift + Delete` menghapus permanen dan tidak bisa dibatalkan.
-- `Ctrl + Z` mengurungkan, `Ctrl + Y` mengulangi.
+- `F2` untuk ganti nama. Akhiran seperti .pdf aman, karena tidak ikut terpilih.
+- Pilih beberapa file, lalu `F2`, untuk ganti nama semuanya sekaligus.
+- `Delete` memindah ke Recycle Bin. `Shift + Delete` menghapus permanen dan tidak bisa di-undo.
+- `Ctrl + Z` untuk undo, `Ctrl + Y` untuk redo.
 
-Menyeret file di drive yang sama berarti pindah, ke drive lain berarti salin. Tahan `Ctrl` untuk selalu menyalin.
+Drag file ke folder di drive yang sama berarti pindah. Ke drive lain berarti copy. Tahan `Ctrl` kalau mau selalu copy.
