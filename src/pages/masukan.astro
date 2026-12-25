@@ -1,0 +1,47 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Ikon from '../komponen/Ikon.astro';
+import { DESKTOP } from '../tautan.js';
+import '../gaya/masukan.css';
+---
+<Dasar judul="Kirim masukan, Laci" ket="Laporkan masalah atau usulkan fitur untuk Laci.">
+  <header class="kepala"><div class="wadah">
+    <a class="merek" href="/"><img src="/aset/logo.svg" width="28" height="28" alt="" />Laci</a>
+    <button class="ikon" type="button" data-tema aria-label="Ganti tema terang atau gelap"><Ikon nama="bulan" kelas="bulan" /><Ikon nama="matahari" kelas="matahari" /></button>
+  </div></header>
+  <main class="wadah masukan">
+    <h1>Ada yang kurang?</h1>
+    <p class="redup">Ada yang rusak, bikin bingung, atau ingin ditambah, tulis di sini. Langsung masuk ke email pembuatnya.</p>
+    <form action="/api/masukan" method="post">
+      <fieldset>
+        <legend>Tentang apa?</legend>
+        <label><input type="radio" name="macam" value="keluhan" checked /><span>Ada masalah</span></label>
+        <label><input type="radio" name="macam" value="ide" /><span>Ide fitur</span></label>
+        <label><input type="radio" name="macam" value="lain" /><span>Lainnya</span></label>
+      </fieldset>
+      <label class="kolom">Ceritanya<textarea name="pesan" rows="7" required minlength="10" maxlength="4000" aria-describedby="saran-pesan"></textarea></label>
+      <p class="saran" id="saran-pesan">Kalau ada masalah, tulis apa yang kamu tekan dan apa yang terjadi. Jangan tulis kata sandi.</p>
+      <label class="kolom">Emailmu, kalau mau dibalas<input type="email" name="kontak" maxlength="200" autocomplete="email" /></label>
+      <label class="jebakan" aria-hidden="true">Kosongkan<input name="situs" tabindex="-1" autocomplete="off" /></label>
+      <button class="tombol utama" type="submit">Kirim</button>
+      <p class="kabar" role="status"></p>
+    </form>
+    <p class="redup kecil">Terbiasa dengan GitHub? <a href={DESKTOP + '/issues'}>Tulis di sana</a>, supaya orang lain bisa ikut membahas.</p>
+  </main>
+  <script>
+    const form = document.querySelector('form')!, tombol = form.querySelector('button')!, kabar = form.querySelector('.kabar')!;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      tombol.disabled = true; tombol.textContent = 'Mengirim'; kabar.textContent = '';
+      let baik = false, teks = 'Belum terkirim. Periksa internetmu, lalu coba lagi. Tulisanmu masih ada.';
+      try {
+        const r = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form) as any) });
+        // Jawaban dari Worker selalu teks biasa. Selain itu berarti ada yang salah di tengah jalan.
+        if (r.headers.get('content-type')?.startsWith('text/plain')) { baik = r.ok; teks = await r.text(); }
+      } catch {}
+      kabar.textContent = teks; kabar.classList.toggle('gagal', !baik);
+      tombol.disabled = false; tombol.textContent = baik ? 'Kirim lagi' : 'Kirim';
+      if (baik) form.reset();
+    };
+  </script>
+</Dasar>
