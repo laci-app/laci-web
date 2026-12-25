@@ -34,6 +34,7 @@
 /* telusur */
 .telusur .ruang { height: 100svh; min-height: 560px; overflow: hidden; } .gerak .telusur .ruang { min-height: 0; }
 .kalimat { position: absolute; inset: 0; z-index: 2; padding: 0 24px; display: grid; place-items: center; text-align: center; pointer-events: none; } .kalimat > span { font-size: clamp(38px, 5.7vw, 11svh); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
+html:not(.gerak) .dinding > div:first-child { transform: translateY(-115%); } html:not(.gerak) .dinding > div:last-child { transform: translateY(115%); }
 html:not(.gerak) .kalimat { inset: 0 0 auto; padding-top: 8vh; } html:not(.gerak) .kalimat > span { font-size: clamp(22px, 3vw, 34px); max-width: none; background: var(--canvas); padding: 4px 16px; border-radius: 8px; }
 /* nama filenya berbaris seperti label, berjalan ke samping sampai lewat tepi layar */
 .dinding { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding-block: calc(18 * var(--px)); overflow: hidden; } .dinding > div, .dinding p { display: flex; gap: calc(12 * var(--px)); } .dinding > div { flex-direction: column; } .dinding p { justify-content: center; will-change: transform; } .dinding p:nth-child(even) { translate: calc(-70 * var(--px)); }
@@ -115,13 +116,18 @@ html:not(.gerak) .kalimat { inset: 0 0 auto; padding-top: 8vh; } html:not(.gerak
   .gerak .teken .wadah, .gerak .lima .wadah { height: 100%; padding-block: clamp(24px, 6svh, 56px) 24px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 24px; } .gerak .surat { height: 100%; min-height: 0; max-height: 640px; } .gerak .arena { margin: 0; }
   .lima thead { display: none; } .lima tr, .lima td { display: block !important; width: auto !important; height: auto !important; padding: 0 16px !important; border: 0; } .lima tr { padding: clamp(9px, 1.5svh, 14px) 0 !important; border-bottom: 1px solid var(--line); } .lima tr:last-child { border: 0; } .aksi { margin: 5px 0 0 30px; padding: 3px 10px; }
   .situs { left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: 62%; height: 27%; }
-  .map article { padding-inline: 20px; min-height: min(400px, 100svh - 270px); } .map { --tab: 48px; margin-top: 24px; } .map ul { margin-top: 18px; }
+  /* map arsip berwarna: tiga warna yang sama dengan logonya, menunya jadi label */
+  .map { --tab: 52px; margin-top: 24px; } .map article { --atas: #fff; --bawah: #0b63ce; --label: rgb(255 255 255/.16); display: flex; flex-direction: column; padding: 0 22px 22px; min-height: min(400px, 100svh - 270px); border: 0; border-radius: 22px; color: var(--atas); background: var(--bawah); box-shadow: none; }
+  .map article:nth-child(3n + 2) { --atas: #0b2f63; --bawah: #a9cdfb; --label: rgb(255 255 255/.5); } .map article:nth-child(3n) { --bawah: #1b1b1b; --label: rgb(255 255 255/.13); } .dark .map article:nth-child(3n) { --bawah: #333; }
+  .map h3 { font-size: 18px; } .map p { font-size: clamp(25px, 7.4vw, 34px); line-height: 1.16; letter-spacing: -.03em; font-weight: 600; margin-top: 10px; text-wrap: balance; } .map ul { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding: 20px 0 0; border: 0; background: none; box-shadow: none; } .map li { padding: 7px 13px; border-radius: 99px; background: var(--label); font-size: 14px; line-height: 20px; font-weight: 500; }
   .kirim .dua > div:first-child { display: contents; } .kirim .dua > div:first-child > * { margin: 0; } .kirim .dua { gap: clamp(14px, 2.6svh, 24px); } .kirim .langkah { order: 1; gap: 8px; font-size: 16px; }
   .ujung { --besar: min(49vw, 26svh); grid-template: 'ajak' auto 'tautan' 1fr 'besar' auto / 1fr; gap: clamp(14px, 3svh, 32px); padding-top: clamp(24px, 6svh, 56px); } .tautan { align-self: start; grid-template-columns: 1fr 1fr; gap: 0 20px; width: 100%; } .tautan a, .tautan button { min-height: 44px; line-height: 20px; } .tautan .slint { margin: 0; } .tautan a:not(.slint), .tautan button { background-position: 0 calc(50% + .8em); }
 }
 @media (max-width: 40rem) {
   .deret .tombol { width: 100%; } .ajak p { font-size: 17px; line-height: 25px; margin: 8px 0 18px; }
   .angka { grid-template-columns: 1fr; gap: 20px; } .angka div { padding: 0; border: 0; }
+  /* Bayangan lebar mahal digambar ulang di HP. */
+  :root { --shadow-lg: 0 6px 14px -8px rgb(0 0 0/.35); }
   .dinding > div, .dinding p { gap: 14px; } .tanya { top: 22%; } .tanya .cari input { font-size: 22px; height: 56px; } .tanya .cari svg { top: 16px; }
   /* Jendela seluruhnya terlalu kecil untuk dibaca di sini. Yang tampil isi foldernya, seukuran aslinya. */
   .panggung .layar, .banding img { height: min(62svh, 560px); object-fit: none; object-position: -249px 0; } .gerak .panggung .layar { width: calc(100% - 32px); max-width: none; height: calc(100% - 48px); max-height: 730px; } .gerak .tema .banding { width: 100%; }
@@ -129,7 +135,7 @@ html:not(.gerak) .kalimat { inset: 0 0 auto; padding-top: 8vh; } html:not(.gerak
   .sambung { padding: 20px 14px; align-items: stretch; } .kotak-kode { flex: 1; align-self: center; } .kode { gap: 4px; font-size: 18px; } .kode span { height: 34px; border-radius: 6px; } .kotak-kode p { font-size: 13px; line-height: 18px; } .masuk li { font-size: 13px; } .masuk svg { margin-right: 6px; } .sambung .hp { width: 124px; border-radius: 18px; padding: 14px 8px; } .hp b { font-size: 13px; margin-bottom: 8px; } .hp li { padding: 6px 8px; font-size: 12px; line-height: 16px; }
 }
 @media (min-width: 40.01rem) and (max-width: 63.99rem) { .gerak .panggung .layar { height: auto; top: calc(50svh - (100vw - 48px) * .319); } }
-@media (max-width: 63.99rem) and (max-height: 700px) { .ujung { --besar: min(49vw, 20svh); gap: 12px; padding-top: 24px; } .tautan { font-size: 15px; gap: 0 12px; } .gerak .terbang.hp { display: none; } .map ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; box-shadow: none; } .map li { background: var(--canvas); border-radius: 8px; font-size: 14px; line-height: 20px; } .map p { font-size: 18px; } .kirim .dua p { font-size: 16px; line-height: 24px; } .ajak .deret { gap: 8px; } }
+@media (max-width: 63.99rem) and (max-height: 700px) { .ujung { --besar: min(49vw, 20svh); gap: 12px; padding-top: 24px; } .tautan { font-size: 15px; gap: 0 12px; } .gerak .terbang.hp { display: none; } .map p { font-size: 22px; } .kirim .dua p { font-size: 16px; line-height: 24px; } .ajak .deret { gap: 8px; } }
 
 /* Monitor: ukuran laptopnya diperbesar mengikuti layar. --px = satu piksel di laptop. */
 @media (min-width: 96rem) and (min-height: 48rem) {
