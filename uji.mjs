@@ -1,7 +1,7 @@
 // Jalankan `npm run build` dulu, lalu: node uji.mjs [cek|isi|berat|foto] <port> [folder]. Membuka dist/ di Edge tanpa layar, profil kosong.
 //   cek    aturan gerak tiap adegan
 //   isi    pembuka, roda tetikus, tautan, dan panduan
-//   berat  frame lambat per adegan di prosesor 4x lebih lambat (jalankan sendirian)
+//   berat  frame lambat per adegan di prosesor 4x lebih lambat (jalankan sendirian); berat <port> . hp untuk ukuran HP
 //   foto   gambar tiap adegan ke [folder]
 import { spawn } from 'node:child_process'; import { mkdtempSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { preview } from 'astro';
 const [mode = 'cek', port = 9336, folder = tmpdir(), pilih] = process.argv.slice(2), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,9 +30,10 @@ if (mode === 'foto') {
   const [w, h, g, titik] = RENCANA[pilih ?? 'laptop']; await layar(w, h); await media(0, g); await buka();
   for (const [i, [s, f]] of titik.entries()) { await ke(s, f); await wait(1300); const p = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(folder, `${pilih ?? 'laptop'}-${i}.png`), Buffer.from(p.data, 'base64')); }
 } else if (mode === 'berat') {
-  await layar(1396, 625); await media(0);
+  // `hp` sebagai kata terakhir: layar HP yang rapat, prosesor 6x lebih lambat.
+  const hp = pilih === 'hp'; await cdp('Emulation.setDeviceMetricsOverride', hp ? { width: 390, height: 844, deviceScaleFactor: 2.75, mobile: true } : { width: 1396, height: 625, deviceScaleFactor: 1, mobile: false }); if (hp) await cdp('Emulation.setTouchEmulationEnabled', { enabled: true }); await media(0);
   for (const kali of [1, 2]) {
-    await buka(); await cdp('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await buka(); await cdp('Emulation.setCPUThrottlingRate', { rate: hp ? 6 : 4 });
     const H = JSON.parse(await run(`new Promise(ok=>{const B=['.lemari','.telusur','.laju','.teken','.lima','.lengkap','.kirim','.tema','.akhir'].map(q=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return[q,r.top+scrollY-innerHeight/2]}),H={};let l=performance.now(),y=0;const m=document.documentElement.scrollHeight-innerHeight;(function t(n){const d=n-l;l=n;const h=H[B.findLast(b=>y>=b[1])?.[0]??'.lemari']??=[0,0,0];h[0]++;h[1]+=d>50;h[2]=Math.max(h[2],Math.round(d));y+=26;scrollTo(0,y);y<m?requestAnimationFrame(t):ok(JSON.stringify(H))})(l)})`));
     await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
     const n = Object.values(H), f = n.reduce((a, b) => a + b[0], 0), l = n.reduce((a, b) => a + b[1], 0);
