@@ -29,7 +29,7 @@ button, input { font: inherit; color: inherit; }
 .deret { display: flex; flex-wrap: wrap; gap: 10px; }
 .raksasa { font-size: clamp(36px, 4.4vw, 52px); line-height: 1.12; letter-spacing: -.035em; }
 .pengantar { font-size: 18px; line-height: 28px; max-width: 576px; color: var(--fg-muted); text-wrap: pretty; }
-.bagian { padding-block: 88px; border-top: 1px solid var(--line); } .bagian > .wadah > h2 { font-size: 28px; max-width: 24ch; } .bagian h2 + p { margin-top: 12px; }
+.bagian { padding-block: 88px; } .bagian h2 + p { margin-top: 12px; }
 .cari { position: relative; flex: 0 1 320px; min-width: 0; } .cari svg { position: absolute; left: 10px; top: 10px; width: 16px; color: var(--fg-muted); pointer-events: none; }
 .cari input { width: 100%; height: 36px; padding: 0 12px 0 34px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--canvas); }
 .kaki { border-top: 1px solid var(--line); padding: 32px 0 48px; font-size: 14px; } .kaki .wadah { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; } .kaki a { color: var(--fg-muted); padding: 6px 0; } .kaki .slint { margin-left: auto; padding: 0; }
