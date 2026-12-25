@@ -13,7 +13,11 @@ import Tema from '../adegan/Tema.astro';
 import Janji from '../adegan/Janji.astro';
 import Penutup from '../adegan/Penutup.astro';
 ---
-<Dasar judul="Laci, file manager Windows yang cepat" ket="File manager Windows yang cepat, lengkap dengan alat PDF, gambar, ZIP, dan kirim ke HP. Gratis dan open source." kelas="polos">
+<Dasar judul="Laci: file manager Windows gratis, cepat, dan open source" ket="Cari file sambil mengetik, gabung dan tanda tangan PDF, kompres foto, buka ZIP dan RAR, lalu kirim ke HP. File manager Windows gratis, tanpa akun dan tanpa iklan." kelas="polos" data={{
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Laci', url: 'https://laci.rynds.my.id/', inLanguage: 'id', operatingSystem: 'Windows 11, Android 8 atau lebih baru', applicationCategory: 'UtilitiesApplication',
+  description: 'File manager Windows yang cepat, lengkap dengan alat PDF, gambar, ZIP, dan kirim ke HP.', image: 'https://laci.rynds.my.id/aset/bagikan.jpg', downloadUrl: 'https://github.com/laci-app/laci-desktop/releases/latest', license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  sameAs: ['https://github.com/laci-app'], offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+}}>
   <Tirai />
   <main id="isi">
     <Pembuka />
