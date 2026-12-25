@@ -1,14 +1,12 @@
 ---
-judul: Mengenal jendelanya
+judul: Kenalan dengan tampilannya
 kelompok: Mulai
 ---
 
-Di kiri ada tempat yang sering dipakai, drive, dan folder yang kamu sematkan. Di kanan isi foldernya: folder sebagai kartu, file sebagai daftar.
+Di kiri ada tempat yang sering dipakai, drive, dan folder yang kamu pin. Di kanan ada isi foldernya.
 
 ![Jendela Laci dengan daftar tempat di kiri dan isi folder Kantor di kanan](/aset/layar-terang.webp)
 
-Gambar ini memakai tampilan Kotak.
-
-- Dua tombol di kanan atas mengganti tampilan ikon dan daftar.
-- Tombol titik tiga berisi pilihan lain untuk folder atau file yang dipilih.
-- Klik kanan pada file memunculkan semua alat untuk jenis file itu.
+- Dua tombol di kanan atas untuk ganti tampilan: ikon atau daftar.
+- Tombol titik tiga berisi menu lain untuk folder atau file yang dipilih.
+- Klik kanan file untuk melihat semua alat yang cocok untuk jenis file itu.
