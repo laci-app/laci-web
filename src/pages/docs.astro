@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Dasar from '../layouts/Dasar.astro';
+import Ikon from '../komponen/Ikon.astro';
+import { DESKTOP, HP, KEAMANAN } from '../tautan.js';
+import '../gaya/docs.css';
+
+const bagian = await Promise.all(
+  (await getCollection('panduan')).sort((a, b) => a.id.localeCompare(b.id)).map(async (e) => ({ id: e.id.replace(/^\d+-/, ''), ...e.data, Isi: (await render(e)).Content })),
+);
+const kelompok = [...new Set(bagian.map((b) => b.kelompok))];
+---
+<Dasar judul="Panduan Laci" ket="Cara memasang dan memakai Laci di Windows dan Android.">
+  <a class="lewati" href="#isi">Lewati ke isi</a>
+  <header class="kepala"><div class="wadah lapang">
+    <a class="merek" href="/"><img src="/aset/logo.svg" width="28" height="28" alt="" />Laci</a>
+    <div class="cari cari-docs"><Ikon nama="cari" /><input id="cari-docs" type="search" placeholder="Cari di panduan" aria-label="Cari di panduan" autocomplete="off" /><ul hidden></ul></div>
+    <button class="ikon" type="button" data-tema aria-label="Ganti tema terang atau gelap"><Ikon nama="bulan" kelas="bulan" /><Ikon nama="matahari" kelas="matahari" /></button>
+  </div></header>
+  <div class="docs">
+    <aside class="kiri"><nav aria-label="Panduan">{kelompok.map((k) => <><h2>{k}</h2>{bagian.filter((b) => b.kelompok === k).map((b) => <a href={'#' + b.id}>{b.judul}</a>)}</>)}</nav></aside>
+    <main class="isi" id="isi">
+      <h1>Panduan Laci</h1>
+      <p class="redup">Semua yang perlu diketahui, dalam satu halaman. Tekan <kbd>/</kbd> untuk mencari.</p>
+      <details class="menu-hp"><summary>Daftar isi</summary>{bagian.map((b) => <a href={'#' + b.id}>{b.judul}</a>)}</details>
+      {bagian.map(({ id, judul, Isi }) => <section id={id}><h2>{judul}</h2><Isi /></section>)}
+    </main>
+    <aside class="kanan" aria-label="Di bagian ini"></aside>
+  </div>
+  <footer class="kaki"><div class="wadah"><a href="/">Halaman depan</a><a href="/masukan">Kirim masukan</a><a href={DESKTOP}>Kode Windows</a><a href={HP}>Kode Android</a><a href={DESKTOP + '/blob/main/LICENSE'}>Lisensi GPL-3.0</a><a href={KEAMANAN}>Laporkan celah keamanan</a><a class="slint" href="https://slint.dev"><img src="/aset/slint.svg" width="104" alt="Made with Slint" /></a></div></footer>
+  <script>import '../panduan.js';</script>
+</Dasar>
