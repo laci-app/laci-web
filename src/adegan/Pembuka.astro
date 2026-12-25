@@ -1,0 +1,25 @@
+---
+import Kertas from '../komponen/Kertas.astro';
+import Logo from '../komponen/Logo.astro';
+import Unduh from '../komponen/Unduh.astro';
+// nama, titik tengah kiri% dan atas%, putaran, lebar px. "sempit": juga tampil di layar yang tidak terlalu lebar.
+const FILE = [
+  ['Kontrak sewa.pdf', 9, 9, -10, 84, 'sempit'], ['IMG_2041.heic', 20.5, 33, 7, 62, ''], ['Anggaran 2027.xlsx', 7.5, 45, 6, 92, 'sempit biru'], ['Rekaman rapat.mp4', 18, 69, -7, 76, 'sempit'], ['Arsip 2025.rar', 30, 76, 9, 60, ''],
+  ['Laporan FINAL.docx', 90, 8, 9, 88, 'sempit'], ['Cap kantor.png', 79, 32, -8, 62, 'biru'], ['Notulen.docx', 92.5, 46, -5, 80, 'sempit'], ['Surat tugas.pdf', 82, 67, 8, 88, 'sempit'], ['Backup lama.zip', 69.5, 77, -6, 60, ''],
+];
+---
+<section class="lemari">
+  <div class="wadah lemari-isi">
+    <div class="lambang"><Logo bagian="belakang" kelas="blk" /><Logo bagian="depan" kelas="dpn" /></div>
+    <h1 class="raksasa">Semua file, satu laci.</h1>
+    <p class="pengantar">Pengelola file untuk Windows. Cari, tanda tangani PDF, kirim ke HP, semuanya di satu jendela.</p>
+    <Unduh />
+  </div>
+  <div class="panggung">
+    <Logo bagian="belakang" kelas="laci belakang" />
+    {/* Tiga lapis, supaya gulir, pembuka, dan tetikus tidak berebut transform yang sama. */}
+    {FILE.map(([nama, x, y, r, u, kelas]) => <div class:list={['terbang', kelas]} style={`--x:${x};--y:${y};--r:${r}deg;--u:${u}px`} aria-hidden="true"><div><span><Kertas nama={nama} />{nama}</span></div></div>)}
+    <img class="layar" src="/aset/layar-terang.webp" width="1160" height="740" alt="Laci menampilkan folder kantor: tempat dan drive di kiri, folder dan file di kanan" />
+    <Logo bagian="depan" kelas="laci depan" />
+  </div>
+</section>
