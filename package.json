@@ -1,0 +1,17 @@
+{
+  "name": "laci-web",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "uji": "node uji.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.3",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32"
+  }
+}
