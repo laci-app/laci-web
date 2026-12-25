@@ -84,7 +84,7 @@ if (mode === 'foto') {
   const NILAI = `document.querySelector('.telusur input').value`, STATUS = `document.querySelector('.status').textContent`;
   await ke('.telusur', 0.95); await wait(1500); cek('gulir mengetik "laporan", 3 file mendarat di tengah', (await run(`${NILAI}+'|'+${DI}+'|'+${STATUS}`)) === 'laporan|3|3 file');
   await ke('.telusur', 0.1); await wait(1500); cek('digulir balik: semua nama kembali', await run(`${NILAI}===''&&[...document.querySelectorAll('.dinding b')].every(b=>getComputedStyle(b).opacity==1&&gsap.getProperty(b,'x')===0&&gsap.getProperty(b,'y')===0)`));
-  cek('tidak ada nama yang terpotong tepi', await run(`[...document.querySelectorAll('.dinding b')].every(b=>{const r=b.getBoundingClientRect();return !r.width||(r.left>=0&&r.right<=document.documentElement.clientWidth)})`));
+  cek('nama file tidak menimpa kalimatnya', await run(`(()=>{const k=document.querySelector('.kalimat > span').getBoundingClientRect();return [...document.querySelectorAll('.dinding b')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=k.top||r.top>=k.bottom})})()`));
   await ke('.telusur', 0.95); await wait(1200);
   const ketik = (t) => run(`(()=>{const i=document.querySelector('.telusur input');i.dispatchEvent(new Event('pointerdown'));i.value=${JSON.stringify(t)};i.dispatchEvent(new Event('input'))})()`);
   await ketik('surat'); await wait(900); await run('scrollBy(0,-120)'); await wait(700); cek('ketikan orangnya tidak ditimpa gulir', (await run(NILAI)) === 'surat', await run(STATUS));
