@@ -1,3 +1,4 @@
+export const GITHUB = 'https://github.com/laci-app';
 export const DESKTOP = 'https://github.com/laci-app/laci-desktop';
 export const HP = 'https://github.com/laci-app/laci-mobile';
 export const UNDUH_WINDOWS = DESKTOP + '/releases/latest/download/laci-setup.exe';
