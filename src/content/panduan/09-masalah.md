@@ -6,17 +6,17 @@ kelompok: Bantuan
 ### HP tidak menemukan laptop
 
 - Pastikan Wi-Fi-nya sama, dan jendela **Kirim lewat HP atau laptop** terbuka.
-- Cek Windows Firewall mengizinkan Laci di jaringan pribadi.
-- Wi-Fi tamu di kantor sering melarang perangkat saling melihat. Coba lewat hotspot HP.
+- Cek Windows Firewall mengizinkan Laci di private network.
+- Wi-Fi tamu di kantor sering memblokir sambungan antar perangkat. Coba pakai hotspot HP.
 
 ### "Laci di laptop versi lama"
 
-Versi di kedua perangkat harus cocok. Perbarui yang disebut di pesannya.
+Versi di HP dan laptop harus cocok. Update yang disebut di pesannya.
 
 ### Word tidak bisa dijadikan PDF
 
-Bagian ini memakai Microsoft Office di laptop itu. Tanpa Office, menunya tidak muncul.
+Fitur ini memakai Microsoft Office di laptop itu. Tanpa Office, menunya tidak muncul.
 
-### Masih macet?
+### Masih bermasalah?
 
-[Kirim masukan](/masukan), tidak perlu akun apa pun. Tulis apa yang kamu lakukan dan apa yang muncul. Jangan sertakan isi file yang rahasia. Terbiasa dengan GitHub? [Tulis di sana](https://github.com/laci-app/laci-desktop/issues).
+[Kirim feedback](/masukan), tidak perlu akun. Ceritakan apa yang kamu lakukan dan apa yang muncul. Jangan sertakan isi file yang rahasia. Biasa pakai GitHub? [Buka issue](https://github.com/laci-app/laci-desktop/issues).
