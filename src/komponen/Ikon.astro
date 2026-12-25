@@ -1,0 +1,13 @@
+---
+const JALUR: Record<string, string> = {
+  cari: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  bulan: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  matahari: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
+  dok: '<path d="M7 3.5h6.5L18.5 8.5v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M13.5 3.5v5h5M8.5 13h6.5M8.5 16.5h4.5"/>',
+  gambar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 17l5-4.5 3.5 3 3.5-4 4.5 4.5"/>',
+  video: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M10.5 9.5v5l4-2.5z"/>',
+  arsip: '<path d="M4 8.5h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8.5l1.5-4h13l1.5 4M10 12.5h4"/>',
+};
+const { nama, kelas = '' } = Astro.props;
+---
+<svg class:list={['garis', kelas]} viewBox="0 0 24 24" aria-hidden="true" set:html={JALUR[nama]} />
