@@ -1,0 +1,25 @@
+---
+import Ikon from '../komponen/Ikon.astro';
+// situs, letak dan putarannya, lalu file dan nama menu yang sama persis dengan di aplikasi (laci-desktop/src/actions.rs)
+const SITUS = [
+  ['gabung pdf online', 0, 4, -5, 'dok', 'Kontrak sewa.pdf, Lampiran.pdf', 'Gabungkan jadi satu PDF'],
+  ['kompres foto gratis', 36, 0, 3, 'gambar', 'Foto kegiatan 12.jpg', 'Kecilkan gambar'],
+  ['heic ke jpg', 71, 7, -3, 'gambar', 'IMG_2041.heic', 'Ubah ke JPG'],
+  ['video ke mp3', 15, 46, 4, 'video', 'Rekaman rapat.mp4', 'Ambil suaranya (MP3)'],
+  ['buka file rar', 54, 43, -4, 'arsip', 'Arsip 2025.rar', 'Keluarkan isinya'],
+];
+---
+<section class="bagian lima">
+  <div class="wadah">
+    <h2>Lima situs, jadi satu&nbsp;klik&nbsp;kanan</h2>
+    <div class="arena">
+      <div class="jendela">
+        <table>
+          <thead><tr><th scope="col">File</th><th scope="col">Klik kanan, pilih alatnya</th></tr></thead>
+          <tbody>{SITUS.map(([, , , , ikon, file, aksi]) => <tr><td><div class="nama"><Ikon nama={ikon} /><span>{file}</span></div></td><td><span class="aksi">{aksi}</span></td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="tab" aria-hidden="true">{SITUS.map(([judul, x, y, r]) => <div class="situs" style={`--x:${x};--y:${y};--r:${r}`}><p>{judul}</p><div>Unggah file</div><i></i><i></i></div>)}</div>
+    </div>
+  </div>
+</section>
