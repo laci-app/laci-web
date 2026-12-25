@@ -1,0 +1,31 @@
+---
+import '../gaya/dasar.css';
+const { judul, ket, kelas } = Astro.props;
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul}</title>
+    <meta name="description" content={ket} />
+    <link rel="icon" href="/aset/logo.svg" />
+    <link rel="preload" href="/aset/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Sebelum halaman tampil, supaya tema gelap tidak berkedip putih.
+      try { var t = localStorage.tema } catch (e) {}
+      try { if (sessionStorage.dibuka || location.hash) document.documentElement.classList.add('dibuka') } catch (e) {}
+      if (t ? t == 'gelap' : matchMedia('(prefers-color-scheme:dark)').matches) document.documentElement.classList.add('dark');
+    </script>
+  </head>
+  <body class={kelas}>
+    <slot />
+    <script>
+      const akar = document.documentElement;
+      document.querySelector<HTMLElement>('[data-tema]')!.onclick = () => {
+        akar.classList.toggle('dark');
+        try { localStorage.tema = akar.classList.contains('dark') ? 'gelap' : 'terang'; } catch {}
+      };
+    </script>
+  </body>
+</html>
