@@ -1,0 +1,13 @@
+{
+  "name": "laci-web",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "laci.rynds.my.id", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  // Alamat tujuannya rahasia: npx wrangler secret put TUJUAN
+  "send_email": [{ "name": "SURAT", "allowed_sender_addresses": ["laci@rynds.my.id"] }],
+  "ratelimits": [{ "name": "BATAS", "namespace_id": "7301", "simple": { "limit": 3, "period": 60 } }]
+}
