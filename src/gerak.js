@@ -11,28 +11,132 @@ Object.assign(globalThis, { gsap, ScrollTrigger }); // dibaca uji.mjs
 const SCRUB = matchMedia('(pointer: fine)').matches || 0.4;
 let lenis;
 function gulir() {
-  lenis = new Lenis();
+  // Lenis yang menggerakkan halamannya, jepret() yang menentukan ke mana. Roda dan jari tidak diolah Lenis.
+  lenis = new Lenis({ virtualScroll: () => false });
   lenis.on('scroll', ScrollTrigger.update);
   const putar = (t) => lenis.raf(t * 1000);
   gsap.ticker.add(putar);
-  return () => { gsap.ticker.remove(putar); lenis.destroy(); };
+  gsap.ticker.lagSmoothing(0);
+  return () => { gsap.ticker.remove(putar); gsap.ticker.lagSmoothing(500, 33); lenis.destroy(); };
 }
 const $ = (s, di = document) => di.querySelector(s), $$ = (s, di = document) => [...di.querySelectorAll(s)];
+const adegan = (s) => ({ trigger: s, start: 'top top', end: 'bottom bottom', scrub: SCRUB, invalidateOnRefresh: true });
+
+// Titik henti: satu tempat untuk satu pesan. Angkanya bagian dari adegannya, dari 0 sampai 1.
+const HENTI = [['.lemari', 0, 1], ['.telusur', 0.28, 1], ['.laju', 0.28, 0.55, 1], ['.teken', 0.25, 1], ['.lima', 0, 1], ['.lengkap'], ['.kirim', 0], ['.tema', 0], ['.akhir', 0.44, 1]];
+function daftarHenti() {
+  const T = innerHeight, atas = (e) => e.getBoundingClientRect().top + scrollY, y = [];
+  for (const e of $$('main > section, .akhir')) {
+    const a = atas(e), t = e.offsetHeight, bagian = HENTI.find(([s]) => e.matches(s))?.slice(1);
+    if (e.matches('.lengkap')) {
+      // Tiap map berhenti saat menempel di tumpukannya. offsetTop benda sticky ikut bergeser, jadi tempat aslinya dijumlah dari tingginya.
+      let m = atas($('.map'));
+      $$('.map article').forEach((k, i) => { const g = getComputedStyle(k); y.push(i ? m - parseFloat(g.top) : a); m += k.offsetHeight + parseFloat(g.marginBottom); });
+    } else if (e.matches('.adegan')) y.push(...bagian.map((f) => a + f * (t - T)));
+    // Lebih tinggi dari layarnya, misalnya karena hurufnya diperbesar: berhenti lagi sampai seluruhnya terbaca.
+    else for (let q = 0, n = Math.ceil((t - T - 24) / (T * 0.8)); q <= Math.max(0, n); q++) y.push(a + (n > 0 ? (q * (t - T)) / n : 0));
+  }
+  const dasar = document.documentElement.scrollHeight - T;
+  return y.map((v) => Math.round(Math.min(v, dasar))).sort((a, b) => a - b).filter((v, i, d) => !i || v - d[i - 1] > 8);
+}
+// Sekeras apa pun digulir, halamannya maju satu titik. Roda, jari, dan keyboard semuanya lewat maju().
+function jepret() {
+  let titik = [], di = -1, ukuran = '', sibuk = false, akhir = 0, arahLalu = 0, terpakai = false, roda = [], jari, tuju = 0, laju = () => 0, ikut = null, jam, singgah = 0;
+  const layar = () => innerWidth + 'x' + innerHeight, dekat = () => titik.findIndex((v) => Math.abs(v - scrollY) < 8);
+  const hitung = () => {
+    titik = daftarHenti();
+    // Ukuran jendelanya berubah: tetap di pesan yang sama.
+    if (ukuran && ukuran !== layar() && di >= 0) lenis.scrollTo(titik[Math.min(di, titik.length - 1)], { immediate: true, force: true });
+    ukuran = layar();
+  };
+  // Langsung jalan, tidak pernah menyentak, lalu mendarat pelan. Dibelokkan di tengah jalan pun lanjut dari laju yang sedang berjalan.
+  const ke = (y) => {
+    const dari = scrollY, jarak = y - dari, jauh = Math.abs(jarak) / innerHeight;
+    clearTimeout(jam);
+    if (sibuk && y === tuju) return;
+    if (Math.abs(jarak) < 2) { ikut = null; return tiba(); }
+    const lama = gsap.utils.clamp(0.9, 2.6, 0.75 + 0.55 * jauh), awal = sibuk || ikut ? gsap.utils.clamp(-1.5, 3, (laju() * lama) / jarak) : 1.2;
+    ikut = null;
+    const lengkung = (t) => awal * t * (1 - t) ** 2 + t * t * (3 - 2 * t), mulai = performance.now();
+    laju = () => { const t = Math.min(1, (performance.now() - mulai) / 1000 / lama); return (jarak * (awal * (1 - t) * (1 - 3 * t) + 6 * t * (1 - t))) / lama; };
+    sibuk = true; tuju = y;
+    lenis.scrollTo(y, { lock: true, force: true, duration: lama, easing: lengkung, onComplete: () => { if (tuju === y) tiba(); } });
+  };
+  const tiba = () => { sibuk = false; di = dekat(); };
+  const berikut = (arah, dari = scrollY) => (arah > 0 ? titik.find((v) => v > dari + 8) : titik.findLast((v) => v < dari - 8));
+  // Roda: Lenis menghaluskannya seperti biasa, tetapi tidak lewat dari titik berikutnya. Begitu rodanya diam, sisanya ditarik ke sana.
+  const tarik = (arah, besar, y) => {
+    if (y === undefined) return;
+    // Lanjut dari laju yang sedang berjalan, jadi roda di tengah tarikan tidak pernah terasa mati atau tersentak.
+    if (!ikut || ikut.y !== y) ikut = { y, ke: scrollY + (sibuk || ikut ? laju() / 6 : 0) };
+    sibuk = false; singgah = 0;
+    const depan = innerHeight * 0.45, jepit = gsap.utils.clamp(Math.max(scrollY - depan, arah < 0 ? y : 0), Math.min(scrollY + depan, arah > 0 ? y : Infinity));
+    ikut.ke = jepit(ikut.ke + arah * besar);
+    laju = () => (ikut ? (ikut.ke - scrollY) * 6 : 0);
+    lenis.scrollTo(ikut.ke, { force: true, lerp: 0.1 });
+    clearTimeout(jam); jam = setTimeout(() => ikut && ke(y), 90);
+  };
+  const maju = (arah) => { const y = berikut(arah); if (y !== undefined) ke(y); };
+  const rata = (n) => { const r = roda.slice(-n); return r.reduce((a, b) => a + b, 0) / r.length; };
+  const diRoda = (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const kini = performance.now(), arah = Math.sign(e.deltaY);
+    const besar = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1), jeda = e.timeStamp - akhir;
+    // Yang melemah setelah jeda pendek masih sisa laju yang sama: laptop yang sibuk mengirimnya terputus-putus.
+    if (arah !== arahLalu || jeda > 600 || (jeda > 180 && besar >= Math.max(40, roda.at(-1)))) { roda = []; terpakai = false; }
+    akhir = e.timeStamp; arahLalu = arah; // waktu kejadiannya, bukan waktu halamannya sempat memproses
+    roda.push(besar);
+    if (roda.length > 150) roda.shift();
+    const tujuan = sibuk ? tuju : (ikut?.y ?? scrollY), sisa = arah * (tujuan - scrollY);
+    // Berbalik arah dituruti saat itu juga.
+    if (sisa < -8) { terpakai = true; return tarik(arah, besar, berikut(arah)); }
+    if (sisa > 40) { terpakai = true; return tarik(arah, besar, tujuan); }
+    // Sudah sampai. Gulungan baru langsung lanjut. Yang masih gulungan tadi singgah sebentar, dan sisa laju touchpad
+    // tidak ikut: makin lama makin kecil, sedangkan yang tetap atau membesar berarti orangnya masih menggulir.
+    singgah ||= kini;
+    if (terpakai ? kini - singgah > 220 && rata(10) >= 8 && rata(10) >= rata(70) * 0.999 : roda.reduce((a, b) => a + b, 0) >= 12) { terpakai = true; tarik(arah, besar, berikut(arah, tujuan)); }
+  };
+  const diTombol = (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input, textarea, select') || (e.key === ' ' && e.target.closest('button'))) return;
+    const arah = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (arah) { e.preventDefault(); maju(arah); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); ke(e.key === 'Home' ? 0 : titik.at(-1)); }
+  };
+  // Satu usapan, satu titik. Usapan ke samping (geseran tema) dan dua jari (memperbesar) tetap milik browser.
+  const diSentuh = (e) => { const t = e.touches[0]; jari = e.touches.length > 1 || visualViewport.scale > 1.01 ? null : { x: t.clientX, y: t.clientY }; };
+  const diGeser = (e) => {
+    if (!jari || e.touches.length > 1) return;
+    const x = jari.x - e.touches[0].clientX, y = jari.y - e.touches[0].clientY;
+    if (jari.tegak === undefined && Math.hypot(x, y) > 4) jari.tegak = Math.abs(y) > Math.abs(x);
+    // Menarik ke bawah di paling atas: muat ulang bawaan browsernya tetap jalan.
+    if (!jari.tegak || (y < 0 && scrollY < 2)) return;
+    if (e.cancelable) e.preventDefault();
+    if (!jari.sudah && Math.abs(y) > 36 && (!sibuk || y * (tuju - scrollY) < 0)) { jari.sudah = true; maju(Math.sign(y)); }
+  };
+  const selesai = () => { if (!sibuk && ukuran === layar()) di = dekat(); };
+  addEventListener('wheel', diRoda, { passive: false }); addEventListener('keydown', diTombol); addEventListener('touchstart', diSentuh, { passive: true }); addEventListener('touchmove', diGeser, { passive: false }); addEventListener('scrollend', selesai);
+  ScrollTrigger.addEventListener('refresh', hitung);
+  globalThis.HENTI = () => titik; // dibaca uji.mjs
+  return () => {
+    clearTimeout(jam); removeEventListener('wheel', diRoda); removeEventListener('keydown', diTombol); removeEventListener('touchstart', diSentuh); removeEventListener('touchmove', diGeser); removeEventListener('scrollend', selesai);
+    ScrollTrigger.removeEventListener('refresh', hitung);
+  };
+}
 // Layar birunya ternyata muka laci dari dekat: mengecil ke tempatnya, lalu isinya keluar. Judulnya terbaca sebelum satu detik.
-function bukaan(lebar) {
+function bukaan() {
   const tirai = $('.tirai');
   if (!tirai || getComputedStyle(tirai).display === 'none') return;
   try { sessionStorage.dibuka = 1; } catch {}
   // Dibuka di tengah halaman, atau skripnya telat sampai tirainya sudah hilang sendiri.
   if (scrollY > 40 || performance.now() > 2600) return tirai.remove();
   tirai.style.animation = 'none';
-  const muka = $(lebar ? '.depan' : '.lambang .dpn').getBoundingClientRect(), s = muka.width / 48, senyum = $('svg', tirai), awal = senyum.getBoundingClientRect();
+  const muka = $('.depan').getBoundingClientRect(), s = muka.width / 48, senyum = $('svg', tirai), awal = senyum.getBoundingClientRect();
   // Muka laci mulai di (2, 23) sebesar 44x22 dari 48 satuan, senyumnya di (13, 29) selebar 22.
   const potong = `inset(${muka.top + 23 * s}px ${tirai.clientWidth - muka.left - 46 * s}px ${tirai.clientHeight - muka.top - 45 * s}px ${muka.left + 2 * s}px round ${4.5 * s}px)`;
   const judul = SplitText.create('.lemari h1', { type: 'lines', mask: 'lines' });
   gsap.set(judul.masks, { paddingBottom: '0.14em', marginBottom: '-0.14em' });
-  const cepat = () => tl.timeScale(4), HENTI = ['wheel', 'touchstart', 'keydown'];
-  const tl = gsap.timeline({ onComplete: () => { judul.revert(); HENTI.forEach((n) => removeEventListener(n, cepat)); } })
+  const cepat = () => tl.timeScale(4), SENTUHAN = ['wheel', 'touchstart', 'keydown'];
+  const tl = gsap.timeline({ onComplete: () => { judul.revert(); SENTUHAN.forEach((n) => removeEventListener(n, cepat)); } })
     .fromTo(senyum, { transformOrigin: '50% 0', scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: 'power3.out' }, 0)
     .set(senyum, { transformOrigin: '0 0' }, 0.31)
     .fromTo(tirai, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: potong, duration: 0.6, ease: 'power3.inOut' }, 0.32)
@@ -40,14 +144,12 @@ function bukaan(lebar) {
     .set(tirai, { autoAlpha: 0 }, 0.93)
     .fromTo(judul.lines, { yPercent: 115 }, { yPercent: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.5)
     .fromTo('.lemari .pengantar, .lemari .deret > *', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.06, clearProps: 'all' }, 0.65)
-    .fromTo(lebar ? '.belakang path' : '.lambang .blk path', { y: 16 }, { y: 0, duration: 0.5, ease: 'power3.out', stagger: -0.08 }, 0.85);
-  if (lebar) {
-    const f = $$('.terbang > div').filter((b) => b.offsetParent), arah = (i) => { const r = f[i].parentNode.getBoundingClientRect(); return [muka.left + muka.width / 2 - r.left - r.width / 2, muka.top + 30 * s - r.top - r.height / 2]; };
-    // Mendatar dan tegaknya beda laju, jadi jalurnya melengkung.
-    tl.fromTo(f, { x: (i) => arah(i)[0], scale: 0.3, rotation: (i) => (i % 2 ? 40 : -40) }, { x: 0, scale: 1, rotation: 0, duration: 0.9, ease: 'power2.out', stagger: 0.03 }, 0.88)
-      .fromTo(f, { y: (i) => arah(i)[1] }, { y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.03 }, 0.88);
-  }
-  HENTI.forEach((n) => addEventListener(n, cepat, { passive: true, once: true }));
+    .fromTo('.belakang path', { y: 16 }, { y: 0, duration: 0.5, ease: 'power3.out', stagger: -0.08 }, 0.85);
+  const f = $$('.terbang > div').filter((b) => b.offsetParent), arah = (i) => { const r = f[i].parentNode.getBoundingClientRect(); return [muka.left + muka.width / 2 - r.left - r.width / 2, muka.top + 30 * s - r.top - r.height / 2]; };
+  // Mendatar dan tegaknya beda laju, jadi jalurnya melengkung.
+  if (f.length) tl.fromTo(f, { x: (i) => arah(i)[0], scale: 0.3, rotation: (i) => (i % 2 ? 40 : -40) }, { x: 0, scale: 1, rotation: 0, duration: 0.9, ease: 'power2.out', stagger: 0.03 }, 0.88)
+    .fromTo(f, { y: (i) => arah(i)[1] }, { y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.03 }, 0.88);
+  SENTUHAN.forEach((n) => addEventListener(n, cepat, { passive: true, once: true }));
 }
 
 // Filenya bergeser sedikit mengikuti tetikus. Yang besar terasa lebih dekat.
@@ -61,31 +163,26 @@ function melayang() {
 
 // Filenya masuk lagi, lacinya ditarik, aplikasinya keluar.
 function pembuka() {
-  const lemari = document.querySelector('.lemari'), layar = lemari.querySelector('.layar');
-  lemari.classList.add('terbuka');
-  const isi = lemari.querySelector('.lemari-isi'), T = () => Math.max(540, innerHeight);
+  const lemari = $('.lemari'), layar = $('.layar', lemari), isi = $('.lemari-isi'), ruang = $('.ruang', lemari), T = () => ruang.clientHeight;
   // Lacinya sebesar ruang yang tersisa di bawah tombol, dan senyumnya selalu terlihat.
-  const lebar = () => gsap.utils.clamp(260, 680, (T() - isi.offsetTop - isi.offsetHeight - 24) / 0.92);
+  // Di HP filenya melayang di antara tombol dan laci, jadi di sana disisakan tempat.
+  const lebar = () => { const hp = innerWidth < 1024, sela = !hp ? 24 : innerHeight > 700 ? 124 : 28; return gsap.utils.clamp(180, Math.min(680, lemari.clientWidth * (hp ? 0.84 : 1)), (T() - isi.offsetTop - isi.offsetHeight - sela) / 0.92); };
   const ukur = () => lemari.style.setProperty('--lebar', lebar() + 'px');
   ukur();
   ScrollTrigger.addEventListener('refreshInit', ukur);
   const atas = () => T() - lebar() * 0.92, muka = () => atas() + lebar() * 0.47; // tepi atas muka laci
   const kecil = () => (lebar() * 0.8) / layar.offsetWidth;
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: lemari, start: 'top top', end: '+=150%', pin: true, scrub: SCRUB, invalidateOnRefresh: true } })
-    .set('.laci', { y: atas }, 0)
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: adegan(lemari) })
     .to('.terbang', { x: (i, b) => lemari.clientWidth / 2 - b.offsetLeft - b.offsetWidth / 2, y: (i, b) => muka() + lebar() * 0.14 - b.offsetTop - b.offsetHeight / 2, scale: 0.3, duration: 0.2, ease: 'power2.in', stagger: 0.008 }, 0)
     .set('.terbang', { autoAlpha: 0 }, 0.29)
     .to('.lemari-isi', { y: -80, autoAlpha: 0, duration: 0.25 }, 0.12)
     // Naik dari balik muka laci, baru lacinya menyingkir dan layarnya membesar.
-    .fromTo(layar, { transformOrigin: '50% 0', scale: kecil, y: () => muka() + 12 }, { y: () => muka() - layar.offsetHeight * kecil() * 0.72, duration: 0.45, ease: 'power1.out' }, 0)
-    .to('.belakang', { y: () => T() + 40, duration: 0.45, ease: 'power1.in' }, 0.1)
-    .to('.depan', { y: () => T() + 40, scale: 1.25, duration: 0.45, ease: 'power2.in' }, 0.4)
+    .fromTo(layar, { transformOrigin: '50% 0', scale: kecil, y: () => muka() + 36 - layar.offsetTop }, { y: () => muka() + 24 - layar.offsetTop - layar.offsetHeight * kecil() * 0.72, duration: 0.45, ease: 'power1.out' }, 0)
+    .fromTo('.belakang', { y: atas }, { y: () => T() + 40, duration: 0.45, ease: 'power1.in' }, 0.1)
+    .fromTo('.depan', { y: atas, scale: 1 }, { y: () => T() + 40, scale: 1.25, duration: 0.45, ease: 'power2.in' }, 0.4)
     .to(layar, { scale: 1, y: 0, duration: 0.5, ease: 'power2.inOut' }, 0.45)
     .to({}, { duration: 0.1 });
-  return () => {
-    ScrollTrigger.removeEventListener('refreshInit', ukur);
-    lemari.classList.remove('terbuka');
-  };
+  return () => ScrollTrigger.removeEventListener('refreshInit', ukur);
 }
 
 // Dinding nama file. Setiap huruf menyisihkan yang tidak cocok; kalau tinggal sedikit, sisanya terbang ke tengah.
@@ -110,7 +207,6 @@ kotak.oninput = () => susun(matchMedia('(prefers-reduced-motion: reduce)').match
 function telusur() {
   const bagian = $('.telusur'), kata = 'laporan';
   let sendiri = false;
-  bagian.classList.add('hidup');
   gsap.set('.ketemu', { opacity: 0 });
   const ambil = () => { sendiri = true; };
   kotak.addEventListener('pointerdown', ambil);
@@ -118,7 +214,7 @@ function telusur() {
   // Namanya berjatuhan ke tempatnya sebelum layarnya berhenti.
   gsap.fromTo('.dinding span', { y: (i) => -160 - ((i * 73) % 420), opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', stagger: { each: 0.012, from: 'random' }, scrollTrigger: { trigger: bagian, start: 'top 75%', end: 'top -20%', scrub: SCRUB } });
   const ketik = { n: 0 };
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: bagian, start: 'top top', end: 'bottom bottom', scrub: SCRUB, invalidateOnRefresh: true } });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: adegan(bagian) });
   const pecah = SplitText.create('.kalimat span', { type: 'words', tag: 'span', aria: 'none' });
   gsap.set(pecah.words, { opacity: 0.12 });
   tl.fromTo(pecah.words, { opacity: 0.12 }, { opacity: 1, duration: 0.05, stagger: 0.018 }, 0)
@@ -139,7 +235,6 @@ function telusur() {
     kotak.removeEventListener('pointerdown', ambil);
     kotak.removeEventListener('keydown', ambil);
     pecah.revert();
-    bagian.classList.remove('hidup');
     kotak.value = '';
     gsap.killTweensOf([...nama, '.ketemu']);
     gsap.set([...nama, '.ketemu'], { clearProps: 'all' });
@@ -153,7 +248,6 @@ function laju() {
   const bagian = $('.laju'), kanvas = $('canvas', bagian), c = kanvas.getContext('2d'), N = 10000, p = { n: 0 };
   const acak = Float32Array.from({ length: N * 3 }, Math.random), KUNCI = [[0, 0], [0.2, 1], [0.36, 1], [0.48, 2], [0.62, 2], [0.8, 3], [1, 3]];
   let L, T, bentuk, sisi, tinta, lalu;
-  bagian.classList.add('hidup');
   const raster = (teks, contoh) => {
     const o = document.createElement('canvas').getContext('2d'), huruf = (u) => `600 ${u}px "Hanken Grotesk"`;
     o.canvas.width = L; o.canvas.height = T;
@@ -195,7 +289,7 @@ function laju() {
     bentuk = [sebar, ...jadi.map((j) => j[0])]; sisi = [2, ...jadi.map((j) => j[1])];
     gambar();
   };
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: bagian, start: 'top top', end: 'bottom bottom', scrub: SCRUB } }).to(p, { n: 1, duration: 1, onUpdate: gambar }, 0);
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: adegan(bagian) }).to(p, { n: 1, duration: 1, onUpdate: gambar }, 0);
   gsap.set('.laju .angka > div', { opacity: 0 });
   $$('.laju .angka > div').forEach((d, i) => {
     tl.fromTo(d, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' }, [0.1, 0.4, 0.68][i]);
@@ -206,7 +300,7 @@ function laju() {
   const segar = () => { if (bentuk) siapkan(); }, warna = new MutationObserver(segar);
   ScrollTrigger.addEventListener('refresh', segar);
   warna.observe(document.documentElement, { attributeFilter: ['class'] });
-  return () => { ada = false; warna.disconnect(); ScrollTrigger.removeEventListener('refresh', segar); bagian.classList.remove('hidup'); };
+  return () => { ada = false; warna.disconnect(); ScrollTrigger.removeEventListener('refresh', segar); };
 }
 
 // Judul dan angka naik dari balik barisnya, sekali.
@@ -223,9 +317,9 @@ function map() {
 }
 
 // Coretan di kertas, kertasnya hilang, lalu mendarat di surat.
-function teken(lebar) {
+function teken() {
   const surat = $('.surat'), ttd = $('.ttd');
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: lebar ? '.teken' : surat, start: lebar ? 'top top' : 'top 40%', end: lebar ? '+=100%' : 'bottom 65%', pin: lebar, scrub: SCRUB, invalidateOnRefresh: true } })
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: adegan('.teken') })
     .fromTo(ttd, {
       x: () => surat.clientWidth / 2 - ttd.offsetLeft - ttd.offsetWidth / 2,
       y: () => surat.clientHeight / 2 - ttd.offsetTop - ttd.offsetHeight / 2,
@@ -241,13 +335,12 @@ function teken(lebar) {
 
 // Lima situs mengecil ke lima baris.
 function lima() {
-  const bagian = $('.lima'), arena = $('.arena'), tab = $$('.situs'), tr = $$('.lima tbody tr');
-  bagian.classList.add('main');
+  const arena = $('.arena'), tab = $$('.situs'), tr = $$('.lima tbody tr');
   const pusat = (i) => {
     const a = arena.getBoundingClientRect(), t = tr[i].querySelector('svg').getBoundingClientRect(), b = tab[i];
     return { x: t.left - a.left + t.width / 2 - b.offsetLeft - b.offsetWidth / 2, y: t.top - a.top + t.height / 2 - b.offsetTop - b.offsetHeight / 2 };
   };
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: bagian, start: 'top top', end: '+=100%', pin: true, scrub: SCRUB, invalidateOnRefresh: true } })
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: adegan('.lima') })
     .fromTo('.arena .jendela', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.05);
   tab.forEach((b, i) => {
     const t = 0.12 + i * 0.1;
@@ -257,7 +350,6 @@ function lima() {
       .fromTo(tr[i].querySelector('.aksi'), { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.1, ease: 'power3.out' }, t + 0.32);
   });
   tl.to({}, { duration: 0.12 });
-  return () => bagian.classList.remove('main');
 }
 
 // Kode terisi, lalu filenya berangkat dari HP. Dimainkan sekali.
@@ -281,7 +373,7 @@ function kirim() {
 function tema() {
   const kotak = $('.banding'), geser = $('input', kotak), p = { n: 100 };
   const taruh = () => { geser.value = p.n; kotak.style.setProperty('--p', p.n + '%'); };
-  const sapu = gsap.fromTo(p, { n: 100 }, { n: 12, ease: 'none', onUpdate: taruh, scrollTrigger: { trigger: kotak, start: () => (innerWidth < 1024 ? 'top 70%' : 'top 55%'), end: () => (innerWidth < 1024 ? 'top 25%' : 'bottom 95%'), scrub: SCRUB } });
+  const sapu = gsap.fromTo(p, { n: 100 }, { n: 42, ease: 'none', onUpdate: taruh, scrollTrigger: { trigger: '.tema', start: 'top 45%', end: 'top top', scrub: SCRUB } });
   taruh();
   geser.addEventListener('pointerdown', () => { sapu.scrollTrigger?.kill(); sapu.kill(); }, { once: true });
   geser.addEventListener('keydown', () => { sapu.scrollTrigger?.kill(); sapu.kill(); }, { once: true });
@@ -296,14 +388,26 @@ function jatuh(tl) {
   });
   return tl;
 }
+// Perpindahan antarbagian: yang lama mundur sambil memudar, yang baru naik masuk. Hanya y dan opacity, supaya ukuran di dalamnya tetap.
+function sambung() {
+  const isi = $$('main > section, .akhir').map((e) => [e, $(':scope > .ruang, :scope > .wadah', e)]);
+  isi.slice(1).forEach(([bagian, baru], i) => {
+    const [asal, lama] = isi[i], tl = gsap.timeline({ defaults: { ease: 'none', immediateRender: false }, scrollTrigger: { trigger: bagian, start: 'top bottom', end: 'top top', scrub: SCRUB, invalidateOnRefresh: true } });
+    tl.fromTo(lama, { opacity: 1 }, { opacity: 0, duration: 0.55 }, 0)
+      .fromTo(baru, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: (t) => Math.max(0, (t - 0.35) / 0.65) }, 0)
+      .set(lama, { opacity: 1 }, 1);
+    // Tumpukan map menghitung tempatnya sendiri, jadi hanya memudar.
+    if (!bagian.matches('.lengkap')) tl.fromTo(baru, { y: 90 }, { y: 0, duration: 1, ease: 'power2.inOut' }, 0);
+    if (!asal.matches('.lengkap')) tl.fromTo(lama, { y: 0 }, { y: () => innerHeight * 0.3, duration: 1 }, 0).set(lama, { y: 0 }, 1);
+  });
+}
 function akhir() {
-  const semua = $('.akhir'), kandang = $('.kandang'), ujung = $('.ujung'), senyum = $('.senyum'), titik = $('.titik');
-  semua.classList.add('main');
+  const semua = $('.akhir'), ruang = $('.ruang', semua), kandang = $('.kandang'), ujung = $('.ujung'), senyum = $('.senyum'), titik = $('.titik');
   // Ukuran logo 48 satuan. Muka laci mulai di (2, 23) sebesar 44x22, senyumnya di (13, 29) selebar 22.
   const s = () => kandang.offsetWidth / 48, x0 = () => kandang.offsetLeft, y0 = () => kandang.offsetTop;
-  const potong = () => `inset(${y0() + 23 * s()}px ${semua.clientWidth - x0() - 46 * s()}px ${semua.clientHeight - y0() - 45 * s()}px ${x0() + 2 * s()}px round ${4.5 * s()}px)`;
+  const potong = () => `inset(${y0() + 23 * s()}px ${ruang.clientWidth - x0() - 46 * s()}px ${ruang.clientHeight - y0() - 45 * s()}px ${x0() + 2 * s()}px round ${4.5 * s()}px)`;
   const asal = () => { const t = titik.getBoundingClientRect(), u = ujung.getBoundingClientRect(); return { x: t.left - u.left + senyum.offsetLeft, y: t.top - u.top + senyum.offsetTop }; };
-  const tl = jatuh(gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: semua, start: 'top top', end: '+=190%', pin: true, scrub: SCRUB, invalidateOnRefresh: true } }))
+  const tl = jatuh(gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: adegan(semua) }))
     .fromTo(ujung, { opacity: 0 }, { opacity: 1, duration: 0.001 }, 0.46)
     .fromTo(ujung, { clipPath: potong }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.26, ease: 'power3.inOut' }, 0.47)
     .fromTo(senyum, { transformOrigin: '0 0', x: () => x0() + 13 * s() - asal().x, y: () => y0() + 29 * s() - asal().y, scale: () => (22 * s()) / senyum.offsetWidth }, { x: 0, y: 0, scale: 1, duration: 0.34, ease: 'power3.inOut' }, 0.52)
@@ -314,32 +418,24 @@ function akhir() {
   // Tab masuk ke tautan yang belum terbuka: langsung ke ujung.
   const buka = () => { if (tl.scrollTrigger.progress < 0.98) lenis.scrollTo(tl.scrollTrigger.end, { immediate: true, force: true }); };
   ujung.addEventListener('focusin', buka);
-  return () => { ujung.removeEventListener('focusin', buka); semua.classList.remove('main'); };
+  return () => ujung.removeEventListener('focusin', buka);
 }
-function akhirHp() {
-  jatuh(gsap.timeline({ scrollTrigger: { trigger: '.kandang', start: 'top 85%', end: 'bottom 60%', scrub: SCRUB } }));
-  gsap.timeline({ scrollTrigger: { trigger: '.besar', start: 'clamp(top 92%)', once: true } })
-    .fromTo('.huruf b', { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0)
-    .fromTo('.senyum', { y: -90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.5);
-  return () => {};
-}
-
 const siap = document.fonts.ready.then(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
-gsap.matchMedia().add({ lebar: '(min-width: 64rem)', gerak: '(prefers-reduced-motion: no-preference)' }, (konteks) => {
-  const { lebar, gerak } = konteks.conditions, bersih = [];
-  if (!gerak) return;
+// Layar yang pendek, misalnya HP yang direbahkan, tidak muat satu pesan penuh: di sana halamannya mengalir biasa.
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 520px)', (konteks) => {
+  const akar = document.documentElement;
   let hidup = true;
-  bersih.push(gulir(), () => { hidup = false; $('.tirai')?.remove(); });
-  if (lebar) bersih.push(pembuka(), melayang());
-  bersih.push(telusur(), laju());
-  teken(lebar);
-  if (lebar) bersih.push(lima());
+  akar.classList.add('gerak');
+  const bersih = [() => { hidup = false; $('.tirai')?.remove(); akar.classList.remove('gerak'); }, gulir(), pembuka(), melayang(), telusur(), laju()];
+  teken();
+  lima();
   map();
   kirim();
   tema();
   judul();
-  bersih.push(lebar ? akhir() : akhirHp());
+  bersih.push(akhir(), jepret());
+  sambung();
   ScrollTrigger.sort();
-  siap.then(() => { if (hidup) konteks.add(() => bukaan(lebar)); });
+  siap.then(() => { if (hidup) konteks.add(bukaan); });
   return () => bersih.forEach((f) => f());
 });
