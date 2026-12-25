@@ -55,8 +55,8 @@ function jepret() {
     clearTimeout(jam);
     if (sibuk && y === tuju) return;
     if (Math.abs(jarak) < 2) { ikut = null; return tiba(); }
-    // lepas = laju jarinya saat diangkat. Di HP pendaratannya singkat, supaya terasa langsung.
-    const sentuh = lepas !== undefined, lama = sentuh ? gsap.utils.clamp(0.4, 0.95, 0.35 + 0.35 * jauh) : gsap.utils.clamp(0.9, 2.6, 0.75 + 0.55 * jauh), awal = sentuh ? gsap.utils.clamp(0.8, 3, (lepas * lama) / jarak) : sibuk || ikut ? gsap.utils.clamp(-1.5, 3, (laju() * lama) / jarak) : 1.2;
+    // lepas = laju jarinya saat diangkat. Di HP geraknya sudah dimulai jari, jadi sisanya sedikit lebih singkat daripada roda.
+    const sentuh = lepas !== undefined, lama = sentuh ? gsap.utils.clamp(0.8, 1.7, 0.7 + 0.5 * jauh) : gsap.utils.clamp(0.9, 2.6, 0.75 + 0.55 * jauh), awal = sentuh ? gsap.utils.clamp(0.6, 1.8, (lepas * lama) / jarak) : sibuk || ikut ? gsap.utils.clamp(-1.5, 3, (laju() * lama) / jarak) : 1.2;
     ikut = null;
     const lengkung = (t) => awal * t * (1 - t) ** 2 + t * t * (3 - 2 * t), mulai = performance.now();
     umur = () => Math.min(1, (performance.now() - mulai) / 1000 / lama);
