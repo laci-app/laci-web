@@ -1,8 +1,8 @@
 # Laci, web
 
-Halaman depan, panduan, dan formulir masukan untuk [Laci](https://github.com/laci-app/laci-desktop). Buka di [laci.rynds.my.id](https://laci.rynds.my.id).
+Landing page, docs, dan form feedback untuk [Laci](https://github.com/laci-app/laci-desktop). Buka di [laci.rynds.my.id](https://laci.rynds.my.id).
 
-Astro, CSS biasa, GSAP, dan Lenis. Hasilnya halaman statis. Satu Worker kecil hanya meneruskan formulir masukan sebagai email.
+Astro, CSS biasa, GSAP, dan Lenis. Hasilnya halaman statis, plus satu Worker kecil yang meneruskan form feedback ke email.
 
 ## Menjalankan
 
@@ -10,36 +10,36 @@ Perlu Node 22 atau lebih baru.
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321, formulirnya belum bisa mengirim di sini
+npm run dev      # http://localhost:4321, form-nya belum bisa mengirim di sini
 npm run build
 ```
 
-Formulirnya dicoba dengan `npx wrangler dev` setelah `npm run build`. Emailnya hanya disimulasikan.
+Untuk mencoba form-nya: `npm run build`, lalu `npx wrangler dev`. Emailnya cuma disimulasikan.
 
-## Letak
+## Struktur
 
 | Folder | Isi |
 | --- | --- |
-| `src/adegan/` | satu file per bagian halaman depan |
-| `src/gerak.js` | semua gerak. HTML-nya adalah keadaan akhir, jadi tanpa skrip halamannya tetap lengkap |
-| `src/content/panduan/` | panduan, satu Markdown per bagian. Urutannya dari angka di nama filenya |
+| `src/adegan/` | satu file per bagian landing page |
+| `src/gerak.js` | semua animasi dan titik henti scroll. HTML-nya sudah keadaan akhir, jadi tanpa JavaScript halamannya tetap lengkap |
+| `src/content/panduan/` | isi docs, satu Markdown per bagian. Urutannya dari angka di nama filenya |
 | `src/gaya/` | `dasar.css` dipakai semua halaman |
-| `worker.js` | penerima formulir masukan |
+| `worker.js` | penerima form feedback |
 
-## Menguji
+## Tes
 
 ```sh
-node uji-masukan.mjs       # formulir masukan, tanpa jaringan
+node uji-masukan.mjs       # form feedback, tanpa jaringan
 npm run build
-node uji.mjs cek 9336      # gerak tiap adegan, butuh Microsoft Edge di Windows
-node uji.mjs isi 9337      # pembuka, tautan, panduan
+node uji.mjs cek 9336      # animasi tiap adegan, butuh Microsoft Edge di Windows
+node uji.mjs isi 9337      # pembuka, titik henti, link, docs
 node uji.mjs berat 9338    # kelancaran di prosesor yang diperlambat 4 kali, jalankan sendirian
 ```
 
-## Menerbitkan
+## Deploy
 
-Push ke `main` langsung diterbitkan oleh Cloudflare. Alamat email tujuan masukan disimpan sebagai rahasia: `npx wrangler secret put TUJUAN`.
+Push ke `main` langsung di-deploy oleh Cloudflare. Email tujuan feedback disimpan sebagai secret: `npx wrangler secret put TUJUAN`.
 
 ## Lisensi
 
-Kode: [GPL-3.0](LICENSE). Huruf [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) memakai SIL Open Font License 1.1. GSAP memakai lisensinya sendiri dan tidak ikut di repo ini.
+Kode: [GPL-3.0](LICENSE). Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) memakai SIL Open Font License 1.1. GSAP memakai lisensinya sendiri dan tidak ikut di repo ini.
