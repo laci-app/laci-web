@@ -6,14 +6,14 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname !== '/api/masukan') return jawab('Halaman ini tidak ada.', 404);
-    if (req.method !== 'POST') return jawab('Kirim lewat formulir di halaman masukan.', 405);
-    if (req.headers.get('origin') !== url.origin) return jawab('Kirim lewat formulir di halaman masukan.', 403);
+    if (req.method !== 'POST') return jawab('Kirim lewat form di halaman feedback.', 405);
+    if (req.headers.get('origin') !== url.origin) return jawab('Kirim lewat form di halaman feedback.', 403);
     if (!(Number(req.headers.get('content-length')) <= 40000)) return jawab('Tulisannya terlalu panjang.', 413);
     // ponytail: batas per alamat IP dan satu kolom jebakan. Kalau spam tetap masuk, tambah Turnstile.
     if (!(await env.BATAS.limit({ key: req.headers.get('cf-connecting-ip') ?? '' })).success) return jawab('Terlalu sering. Coba lagi semenit lagi.', 429);
 
     let isi;
-    try { isi = await req.formData(); } catch { return jawab('Kirimannya tidak terbaca. Coba lagi.', 400); }
+    try { isi = await req.formData(); } catch { return jawab('Kirimannya gagal dibaca. Coba lagi.', 400); }
     const ambil = (nama) => { const v = isi.get(nama); return typeof v === 'string' ? v.trim() : ''; };
     if (ambil('situs')) return jawab('Terkirim. Makasih!'); // hanya robot yang mengisi kolom ini
     const macam = Object.hasOwn(MACAM, ambil('macam')) ? MACAM[ambil('macam')] : MACAM.lain, pesan = ambil('pesan'), kontak = ambil('kontak');
