@@ -1,0 +1,17 @@
+---
+// Nama menunya sama persis dengan di aplikasi (laci-desktop/src/actions.rs).
+const MAP = [
+  ['PDF', 'Gabung, pisah, urutkan, beri teks dan tanda tangan.', ['Edit PDF', 'Gabungkan jadi satu PDF', 'Pisah per halaman', 'Ambil atau urutkan halaman', 'Jadikan gambar', 'Kecilkan PDF']],
+  ['Gambar', 'Foto dari HP langsung siap dilampirkan, termasuk HEIC dari iPhone.', ['Kecilkan gambar', 'Ubah ukuran', 'Ubah ke JPG', 'Ubah ke PNG', 'Putar ke kanan', 'Jadikan PDF']],
+  ['Word, Excel, PowerPoint', 'Jadi PDF tanpa membuka filenya. Butuh Office di laptop itu.', ['Jadikan PDF']],
+  ['Video dan suara', 'Rekaman rapat jadi kecil, atau diambil suaranya saja.', ['Kecilkan video', 'Ubah ke MP4', 'Ambil suaranya (MP3)', 'Ubah ke WAV']],
+  ['ZIP dan RAR', 'Buka ZIP, RAR, dan 7z. Kunci ZIP yang kamu kirim.', ['Keluarkan isinya', 'Jadikan ZIP', 'Jadikan ZIP berkata sandi', 'Jadikan 7z']],
+  ['Beres-beres', 'Cari file kembar, cari yang paling besar, ganti nama sekaligus. Salah? Ctrl+Z.', ['Cari file kembar di sini', 'Cari file terbesar di sini', 'Cari kata di isi dokumen', 'Ganti nama']],
+];
+---
+<section class="bagian lengkap">
+  <div class="wadah">
+    <h2>Semua yang ada di laci</h2>
+    <div class="map">{MAP.map(([judul, ket, menu], i) => <article style={`--i:${i}`}><h3>{judul}</h3><p>{ket}</p><ul>{menu.map((m) => <li>{m}</li>)}</ul></article>)}</div>
+  </div>
+</section>
