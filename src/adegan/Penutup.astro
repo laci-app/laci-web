@@ -1,0 +1,24 @@
+---
+import Kertas from '../komponen/Kertas.astro';
+import Logo from '../komponen/Logo.astro';
+import Unduh from '../komponen/Unduh.astro';
+import { DESKTOP, HP, KEAMANAN } from '../tautan.js';
+const JATUH = [['Kontrak sewa.pdf', -150, -14], ['Anggaran 2027.xlsx', -72, 8], ['Laporan FINAL.docx', 4, -5], ['Foto kegiatan 12.jpg', 78, 11], ['Surat tugas.pdf', 152, -9]];
+---
+<div class="akhir">
+  <div class="kandang" aria-hidden="true"><Logo bagian="belakang" kelas="blk" />{JATUH.map(([nama, x, r]) => <div class="jatuh" style={`--x:${x}`} data-r={r}><Kertas nama={nama} /></div>)}<Logo bagian="depan" kelas="dpn" /></div>
+  <footer class="ujung">
+    <div class="ajak">
+      <h2>Buka lacinya.</h2>
+      <p>Klik dua kali, langsung terpasang. Tidak cocok? Copot kapan saja.</p>
+      <Unduh><a class="tombol" href="/docs">Buka panduan</a></Unduh>
+    </div>
+    <nav class="tautan" aria-label="Tautan">
+      <a href="/masukan">Kirim masukan</a><a href={DESKTOP}>Kode Windows</a><a href={HP}>Kode Android</a><a href={KEAMANAN}>Laporkan celah keamanan</a><a href={DESKTOP + '/blob/main/LICENSE'}>Lisensi GPL-3.0</a>
+      <button type="button" data-tema>Ganti terang atau gelap</button>
+      <a class="slint" href="https://slint.dev"><img src="/aset/slint.svg" width="104" alt="Made with Slint" /></a>
+    </nav>
+    <!-- Titik huruf i adalah senyum dari logonya. -->
+    <div class="besar" role="img" aria-label="Laci">{[...'Lacı'].map((h) => <span class:list={['huruf', { titik: h === 'ı' }]}><span><b>{h}</b></span>{h === 'ı' && <i class="senyum"><svg viewBox="21 38 22 11.1"><path fill="#fff" d="M22.5 38a1.5 1.5 0 0 0-1.5 1.6a11 9.5 0 0 0 22 0a1.5 1.5 0 0 0-1.5-1.6z"/></svg></i>}</span>)}</div>
+  </footer>
+</div>
