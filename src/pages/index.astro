@@ -1,0 +1,31 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Tirai from '../komponen/Tirai.astro';
+import '../gaya/landing.css';
+import Pembuka from '../adegan/Pembuka.astro';
+import Telusur from '../adegan/Telusur.astro';
+import Laju from '../adegan/Laju.astro';
+import TandaTangan from '../adegan/TandaTangan.astro';
+import LimaSitus from '../adegan/LimaSitus.astro';
+import Alat from '../adegan/Alat.astro';
+import Kirim from '../adegan/Kirim.astro';
+import Tema from '../adegan/Tema.astro';
+import Janji from '../adegan/Janji.astro';
+import Penutup from '../adegan/Penutup.astro';
+---
+<Dasar judul="Laci, pengelola file Windows yang cepat" ket="Pengelola file Windows yang cepat, dengan alat PDF, gambar, arsip, dan kirim ke HP. Gratis dan kodenya terbuka." kelas="polos">
+  <Tirai />
+  <main id="isi">
+    <Pembuka />
+    <Telusur />
+    <Laju />
+    <TandaTangan />
+    <LimaSitus />
+    <Alat />
+    <Kirim />
+    <Tema />
+    <Janji />
+  </main>
+  <Penutup />
+  <script>import '../gerak.js';</script>
+</Dasar>
