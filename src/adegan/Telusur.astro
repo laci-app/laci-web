@@ -3,9 +3,9 @@ import Ikon from '../komponen/Ikon.astro';
 // nama, kiri%, atas%, lalu tempatnya di HP. Tanpa dua yang terakhir, namanya hanya tampil di layar lebar.
 import dinding from '../dinding.json';
 ---
-<section class="telusur">
-  <p class="kalimat"><span>File yang kamu cari ada di sini. Entah di mana.</span></p>
+<section class="telusur adegan" style="--n:2.2">
   <div class="ruang">
+    <p class="kalimat"><span>File yang kamu cari ada di sini. Entah di mana.</span></p>
     <div class="dinding" aria-hidden="true">
       {dinding.map(([nama, x, y, mx, my]) => <span class:list={[{ lebar: mx === undefined }]} style={`--x:${x};--y:${y}` + (mx === undefined ? '' : `;--mx:${mx};--my:${my}`)}><b>{nama}</b></span>)}
     </div>
