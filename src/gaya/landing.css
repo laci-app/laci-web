@@ -31,6 +31,8 @@
 .gerak .terbang, .gerak .panggung .laci, .gerak .panggung .layar { will-change: transform; }
 .kertas { fill: var(--card); stroke: var(--line-strong); } .lipat { fill: var(--hover); stroke: var(--line-strong); stroke-linejoin: round; }
 
+.github { gap: .5em; } .github svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+
 /* telusur */
 .telusur .ruang { height: 100svh; min-height: 560px; overflow: hidden; } .gerak .telusur .ruang { min-height: 0; }
 .kalimat { position: absolute; inset: 0; z-index: 2; padding: 0 24px; display: grid; place-items: center; text-align: center; pointer-events: none; } .kalimat > span { font-size: clamp(38px, 5.7vw, 11svh); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
@@ -124,7 +126,7 @@ html:not(.gerak) .kalimat { inset: 0 0 auto; padding-top: 8vh; } html:not(.gerak
   .ujung { --besar: min(49vw, 26svh); grid-template: 'ajak' auto 'tautan' 1fr 'besar' auto / 1fr; gap: clamp(14px, 3svh, 32px); padding-top: clamp(24px, 6svh, 56px); } .tautan { align-self: start; grid-template-columns: 1fr 1fr; gap: 0 20px; width: 100%; } .tautan a, .tautan button { min-height: 44px; line-height: 20px; } .tautan .slint { margin: 0; } .tautan a:not(.slint), .tautan button { background-position: 0 calc(50% + .8em); }
 }
 @media (max-width: 40rem) {
-  .deret .tombol { width: 100%; } .ajak p { font-size: 17px; line-height: 25px; margin: 8px 0 18px; }
+  .deret .tombol { width: 100%; } .lemari .deret .tombol:not(.utama) { width: auto; flex: 1 1 auto; padding: 0 12px; } .ajak p { font-size: 17px; line-height: 25px; margin: 8px 0 18px; }
   .angka { grid-template-columns: 1fr; gap: 20px; } .angka div { padding: 0; border: 0; }
   /* Bayangan lebar mahal digambar ulang di HP. */
   :root { --shadow-lg: 0 6px 14px -8px rgb(0 0 0/.35); }
