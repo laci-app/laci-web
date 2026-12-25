@@ -1,0 +1,24 @@
+---
+import Ikon from '../komponen/Ikon.astro';
+import Kertas from '../komponen/Kertas.astro';
+const FILE = [['Surat izin.pdf', '1,2 MB', 'dok'], ['Foto kegiatan 12.jpg', '2,3 MB', 'gambar'], ['Notulen.docx', '31 KB', 'dok']];
+---
+<section class="bagian kirim">
+  <div class="wadah dua">
+    <div>
+      <h2>Berhenti kirim file ke chat sendiri</h2>
+      <p>Dari HP langsung ke laptop, lewat <span class="utuh">Wi-Fi</span> di ruangan yang sama. Terenkripsi, tidak lewat internet.</p>
+      <ol class="langkah"><li>Di laptop, buka Kirim lewat HP atau laptop.</li><li>Ketik 6 angkanya di HP, sekali saja.</li><li>Tekan Bagikan di HP, pilih Laci.</li></ol>
+    </div>
+    <div class="bingkai sambung" aria-hidden="true">
+      <div class="kotak-kode">
+        <p class="redup">Kode di laptop</p>
+        <div class="kode">{[...'482061'].map((a) => <span><b>{a}</b></span>)}</div>
+        <p class="redup">Masuk ke folder Dari HP</p>
+        <ul class="masuk">{FILE.map(([nama, , ikon]) => <li><Ikon nama={ikon} />{nama}</li>)}</ul>
+      </div>
+      <div class="hp"><b>Kirim ke laptop</b><ul>{FILE.map(([nama, ukuran]) => <li>{nama}<small>{ukuran}, sampai</small></li>)}</ul></div>
+      {FILE.map(([nama]) => <div class="kurir"><Kertas nama={nama} /></div>)}
+    </div>
+  </div>
+</section>
