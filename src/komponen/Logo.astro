@@ -1,0 +1,7 @@
+---
+// Logo dalam dua lapis: dokumen di belakang, muka laci di depan.
+const { bagian, kelas } = Astro.props;
+---
+<svg class={kelas} viewBox="8 9 48 47" aria-hidden="true">
+  {bagian === 'belakang' ? <Fragment set:html={`<path fill="#a3a3a3" d="M22 11h20a3 3 0 0 1 3 3v2H19v-2a3 3 0 0 1 3-3z"/><path fill="#72aef8" d="M18 19h28a3 3 0 0 1 3 3v7H15v-7a3 3 0 0 1 3-3z"/>`} /> : <Fragment set:html={`<path fill="#fff" d="M20 36h24v14H20z"/><path fill="#0b63ce" fill-rule="evenodd" d="M14 32h36a4 4 0 0 1 4 4v13a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V36a4 4 0 0 1 4-4zm8.5 6a1.5 1.5 0 0 0-1.5 1.6a11 9.5 0 0 0 22 0a1.5 1.5 0 0 0-1.5-1.6z"/>`} />}
+</svg>
